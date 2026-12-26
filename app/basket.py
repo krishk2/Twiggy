@@ -4,6 +4,7 @@ from .results import Cart, Dish
 from .state import account
 from .transport import mcp, owner
 
+
 @mcp.tool()
 def get_menu(restaurant_id: str) -> list[Dish]:
     """List eligible dishes for this restaurant."""
