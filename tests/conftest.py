@@ -1,0 +1,25 @@
+import httpx
+import pytest
+
+from app.client import connect
+
+
+@pytest.fixture
+def anyio_backend():
+    return "asyncio"
+
+
+@pytest.fixture
+def api():
+    with httpx.Client(base_url="http://127.0.0.1:8000", trust_env=False) as http:
+        yield http
+
+
+@pytest.fixture
+def customer(api):
+    def create(**overrides):
+        profile = {"diet": "veg", "city": "Bengaluru", "allergens": ["peanut"]}
+        response = api.post("/api/eval/token", json=profile | overrides)
+        response.raise_for_status()
+        return connect("Bearer " + response.json()["token"])
+    return create
