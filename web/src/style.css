@@ -1,0 +1,29 @@
+* { box-sizing: border-box }
+body { margin: 0; background: #f8f6f0; color: #252821; font: 16px/1.5 "Segoe UI", sans-serif }
+main { max-width: 1080px; padding: 24px; margin: auto }
+header, article, .search { display: flex; justify-content: space-between; align-items: center; gap: 16px }
+header { font-size: 30px; color: #bf4014; letter-spacing: -1px; font-weight: 850 }
+small { color: #5d6257; font-size: 14px; font-weight: 500; letter-spacing: 0 }
+h1 { font-size: clamp(30px, 4vw, 46px); line-height: 1.15; letter-spacing: -1.5px }
+h3 { margin: 4px 0 }
+button, input, select { font: inherit; padding: 12px 16px; border: 1px solid #dddace; border-radius: 12px }
+button { background: #205844; color: white; cursor: pointer; border: 0; white-space: nowrap }
+button:hover { background: #113b2d }
+button:disabled { opacity: .6; cursor: default }
+.link { color: #ac3812; background: transparent }
+.link:hover { background: #ffede4 }
+.layout { display: grid; grid-template-columns: 1.9fr 1fr; gap: 36px; border: 0; padding: 0; min-width: 0 }
+.search input { flex: 1; min-width: 0 }
+.search button { background: #b73c13 }
+article { padding: 20px 0; border-bottom: 1px solid #dddace }
+aside, form:not(.search) { background: white; padding: 24px; border-radius: 24px; align-self: start }
+aside { position: sticky; top: 20px }
+aside h2 { margin: 0 }
+aside h3 { margin: 24px 0 }
+form:not(.search) { display: grid; gap: 16px; max-width: 520px; margin: 5vh auto }
+[role=status] { min-height: 22px; color: #5d6257; font-size: 14px }
+@media (max-width: 760px) {
+  .layout { grid-template-columns: 1fr }
+  aside { grid-row: 1; position: static }
+  main { padding: 16px }
+}
