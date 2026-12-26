@@ -7,9 +7,9 @@ from .transport import mcp, owner
 
 class Order(TypedDict):
     status: str
-    order_id: NotRequired[str]
-    total: NotRequired[int]
-    second_confirmation_id: NotRequired[str]
+    order_id: NotRequired[str | None]
+    total: NotRequired[int | None]
+    second_confirmation_id: NotRequired[str | None]
 
 
 @mcp.tool()
