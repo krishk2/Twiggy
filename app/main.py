@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from . import accounts, basket, checkout, discovery, eval, tracking  # noqa: F401
 from .gateway import AuthenticatedMCP
 from .transport import mcp
+from .web import router as web_router
 
 transport = mcp.streamable_http_app()
 
@@ -18,6 +19,7 @@ async def lifespan(app):
 app = FastAPI(title="Twiggy", lifespan=lifespan)
 app.include_router(eval.router)
 app.include_router(accounts.router)
+app.include_router(web_router)
 
 
 @app.get("/healthz")
