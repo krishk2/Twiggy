@@ -1,4 +1,5 @@
 from .cart import quote
+from .preferences import constrained
 from .catalogue import menu
 from .results import Cart, Dish
 from .state import account
@@ -8,8 +9,8 @@ from .transport import mcp, owner
 @mcp.tool()
 def get_menu(restaurant_id: str) -> list[Dish]:
     """List eligible dishes for this restaurant."""
-    with account(owner.get()) as (db, profile, _):
-        return menu(db, profile, restaurant_id)
+    with account(owner.get()) as (db, profile, state):
+        return menu(db, constrained(profile, state.get("limits", {})), restaurant_id)
 
 @mcp.tool()
 def view_cart() -> Cart:
