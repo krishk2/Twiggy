@@ -25,5 +25,5 @@ export function useCart(call: Call) {
       setCart({ lines: [], total: 0 })
     }
   }
-  return { cart, preview, setPreview, receipt, edit, approve }
+  return { cart, setCart, preview, setPreview, receipt, edit, approve }
 }
