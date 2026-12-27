@@ -17,6 +17,9 @@ def identify(header: str) -> str:
         raise HTTPException(401, "Bearer token required")
     if token.startswith("tw_"):
         with engine.connect() as db:
+            if db.dialect.name == "postgresql":
+                # One fresh SELECT per request, with no BEGIN or ROLLBACK on the wire.
+                db = db.execution_options(isolation_level="AUTOCOMMIT")
             owner = db.scalar(select(tokens.c.owner).where(
                 tokens.c.digest == digest(token), tokens.c.expires > time.time()))
             if owner:
