@@ -7,6 +7,9 @@ the Python MCP client. Orders, delivery times and addresses are simulated.
 
 ## Evaluation
 
+See the [P0/P1 comparison](docs/performance.md) for hosted timings, CPU
+pressure and provider limits. The original evaluation below used an earlier build.
+
 Run `python -m app.benchmark` with the seeded API on localhost, matching
 DATABASE_URL and MCP_URL in both processes and a Groq key in the runner.
 It creates 40 isolated profiles. Raw per-case results go to evaluation.json.
