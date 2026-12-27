@@ -27,4 +27,5 @@ def approve(state, cart, confirmation_id, second_id):
             raise ValueError("Confirm the high-value purchase again")
     state.pop("preview")
     state.pop("items")
+    state.pop("invite", None)
     state.pop("limits", None)
