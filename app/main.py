@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from . import access, accounts, basket, checkout, discovery, eval, history, tracking  # noqa: F401
+from . import access, accounts, chat, events, basket, checkout, discovery, eval, history, tracking  # noqa: F401
 from .gateway import AuthenticatedMCP
 from .transport import mcp
 from .web import router as web_router
@@ -17,6 +17,8 @@ async def lifespan(app):
 
 
 app = FastAPI(title="Twiggy", lifespan=lifespan)
+app.include_router(chat.router)
+app.include_router(events.router)
 app.include_router(eval.router)
 app.include_router(accounts.router)
 app.include_router(web_router)
