@@ -1,9 +1,11 @@
 import { expect, test } from "@playwright/test"
 
+const origin = process.env.TEST_UI_ORIGIN || "http://127.0.0.1:5173"
+
 test("review before placing a demo order", async ({ page }) => {
   test.setTimeout(150000)
   await page.route("**/api/config", route => route.fulfill({ json: { ai: false } }))
-  await page.goto("http://127.0.0.1:5173")
+  await page.goto(origin)
   await page.getByLabel("Message Genie").fill("something nice")
   await page.getByRole("button", { name: "Send" }).click()
   await expect(page.getByText(/What dish or cuisine/)).toBeVisible({ timeout: 30000 })

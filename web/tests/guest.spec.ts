@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test"
 
+const origin = process.env.TEST_UI_ORIGIN || "http://127.0.0.1:5173"
+
 test("a guest may add without receiving the host session", async ({ browser }) => {
   const guest = await browser.newContext()
   const page = await guest.newPage()
@@ -14,7 +16,7 @@ test("a guest may add without receiving the host session", async ({ browser }) =
       { id: "D1", name: "Dosa", price: 180, veg_type: "veg", allergens: ["dairy"] },
     ] })
   })
-  await page.goto("http://127.0.0.1:5173/#join=host.invitation")
+  await page.goto(origin + "/#join=host.invitation")
   await expect(page.getByText("dairy")).toBeVisible()
   await page.getByRole("button", { name: /180/ }).click()
   await expect(page.getByRole("status")).toHaveText("Added one serving.")
