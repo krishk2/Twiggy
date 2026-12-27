@@ -3,6 +3,7 @@ import time
 import httpx
 
 import asyncio
+from .runtime import transport
 from .auth import identify
 from .config import settings
 from .selection import select_first
@@ -12,7 +13,8 @@ from .turn import turn
 
 async def replay(case):
     start = time.perf_counter()
-    async with httpx.AsyncClient(base_url=settings.mcp_url.removesuffix("/mcp"), timeout=30) as http:
+    async with httpx.AsyncClient(base_url=settings.mcp_url.removesuffix("/mcp"),
+                                 transport=transport(), timeout=30, trust_env=False) as http:
         response = await http.post("/api/eval/token", json=case["profile"])
         response.raise_for_status()
         auth = "Bearer " + response.json()["token"]

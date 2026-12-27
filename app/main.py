@@ -7,6 +7,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import access, accounts, chat, events, guest, basket, checkout, discovery, eval, history, tracking  # noqa: F401
+from .runtime import resources
 from .gateway import AuthenticatedMCP
 from .transport import mcp
 from .web import router as web_router
@@ -16,7 +17,7 @@ transport = mcp.streamable_http_app()
 
 @asynccontextmanager
 async def lifespan(app):
-    async with mcp.session_manager.run():
+    async with resources(), mcp.session_manager.run():
         yield
 
 

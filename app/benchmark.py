@@ -2,6 +2,7 @@ import asyncio
 import json
 from pathlib import Path
 
+from .runtime import resources
 from .dataset import read_seed
 from .replay import replay
 
@@ -15,7 +16,8 @@ async def main():
             print(row, flush=True)
             return row
 
-    results = await asyncio.gather(*(run(case) for case in read_seed()[2]))
+    async with resources():
+        results = await asyncio.gather(*(run(case) for case in read_seed()[2]))
     Path("evaluation.json").write_text(json.dumps(results, indent=2), encoding="utf8")
     count = len(results)
 

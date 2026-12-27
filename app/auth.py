@@ -5,6 +5,7 @@ import httpx
 from fastapi import HTTPException
 from sqlalchemy import select
 
+from . import runtime
 from .config import settings
 from .db import engine, tokens
 from .eval import digest
@@ -23,8 +24,11 @@ def identify(header: str) -> str:
     elif settings.supabase_url:
         headers = {"Authorization": header, "apikey": settings.supabase_publishable_key}
         try:
-            response = httpx.get(settings.supabase_url.rstrip("/") + "/auth/v1/user",
-                                 headers=headers, timeout=8)
+            url = settings.supabase_url.rstrip("/") + "/auth/v1/user"
+            if runtime.active:
+                response = runtime.active.auth.send(httpx.Request("GET", url, headers=headers))
+            else:
+                response = httpx.get(url, headers=headers, timeout=8)
             if response.is_success:
                 return f"web:{UUID(response.json()['id'])}"
             if response.status_code >= 500:

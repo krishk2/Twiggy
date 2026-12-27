@@ -1,6 +1,9 @@
+from contextlib import nullcontext
+
 from groq import AsyncGroq
 from pydantic import BaseModel, Field
 
+from . import runtime
 from .config import settings
 
 
@@ -14,7 +17,10 @@ class Filters(BaseModel):
 async def interpret(message: str, usage=None) -> Filters:
     if not settings.groq_api_key:
         return Filters(query=message.strip())
-    async with AsyncGroq(api_key=settings.groq_api_key, max_retries=0, timeout=12) as client:
+    shared = runtime.active.groq if runtime.active else None
+    connection = nullcontext(shared) if shared else AsyncGroq(
+        api_key=settings.groq_api_key, max_retries=0, timeout=12)
+    async with connection as client:
         response = await client.chat.completions.create(
             model=settings.model_id,
             messages=[
