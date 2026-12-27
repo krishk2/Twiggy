@@ -1,6 +1,17 @@
-from .catalogue import eligible, lookup
-from .db import dishes
+from sqlalchemy import select
+
+from .db import dishes, restaurants
 from .preferences import check_delivery, constrained
+
+
+def cart_rows(db, items):
+    if not items:
+        return {}
+    seller = dishes.c.data["restaurant_id"].as_string()
+    query = (select(dishes.c.data, restaurants.c.data)
+             .join(restaurants, restaurants.c.id == seller)
+             .where(dishes.c.id.in_(list(items))))
+    return {dish["id"]: (dish, place) for dish, place in db.execute(query)}
 
 
 def quote(db, profile, state):
@@ -9,9 +20,13 @@ def quote(db, profile, state):
     lines = []
     total = 0
     seller = None
-    for key, quantity in state.get("items", {}).items():
-        item = lookup(db, dishes, key)
-        if not eligible(db, profile, item):
+    items = state.get("items", {})
+    rows = cart_rows(db, items)
+    if rows.keys() != items.keys():
+        raise ValueError("Unknown catalogue ID")
+    for key, quantity in items.items():
+        item, place = rows[key]
+        if place["city"] != profile.city or not place["is_open"] or not profile.allows(item):
             raise ValueError("Dish conflicts with profile or availability")
         if seller and seller != item["restaurant_id"]:
             raise ValueError("Choose a single restaurant per cart")
