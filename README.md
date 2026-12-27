@@ -5,6 +5,47 @@
 FastAPI hosts eight commerce tools at `/mcp`. The React demo calls them through
 the Python MCP client. Orders, delivery times and addresses are simulated.
 
+## Live deployment and MCP test token
+
+- **Web app (Genie):** https://twiggy-ui.onrender.com
+- **API base / health check:** https://twiggy-akaw.onrender.com (`/healthz`)
+- **MCP endpoint (Streamable HTTP):** `https://twiggy-akaw.onrender.com/mcp`
+
+Every request to `/mcp` requires `Authorization: Bearer <token>`. To provision a
+fresh, isolated test user and bearer token (valid for 24 hours), send a `POST`
+request to `/api/eval/token`:
+
+```bash
+curl -sS -X POST https://twiggy-akaw.onrender.com/api/eval/token \
+  -H "Content-Type: application/json" \
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+```
+
+```powershell
+$auth = Invoke-RestMethod -Method Post `
+  -Uri "https://twiggy-akaw.onrender.com/api/eval/token" `
+  -ContentType "application/json" `
+  -Body '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+$auth.token
+```
+
+The response is `{"token":"tw_..."}`. Accepted profile fields (extra fields are
+rejected):
+
+- `diet`: `"veg"`, `"jain"`, `"eggetarian"`, or `"nonveg"`
+- `allergens`: array of `"egg"`, `"gluten"`, `"dairy"`, `"shellfish"`, `"peanut"`, `"tree_nut"`, `"soy"`
+- `city`: `"Bengaluru"`, `"Mumbai"`, `"Delhi"`, `"Hyderabad"`, `"Chennai"`, or `"Pune"`
+- `budget`: positive integer in rupees (default `500`)
+- optional: `address` (string, max 300 chars), plus paired `latitude` and `longitude`
+
+Use the returned value as `Authorization: Bearer <token>` in MCP Inspector or any
+Streamable HTTP MCP client against `https://twiggy-akaw.onrender.com/mcp` (or
+`http://127.0.0.1:8000/mcp` locally). Exposed tools: `search_restaurants`,
+`get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`,
+`track_order`, and `cancel_order`. `place_order` requires a valid, unexpired
+`confirmation_id` from `preview_order` (and a second confirmation for totals
+above ₹2,000). See [docs/testing.md](docs/testing.md) for the full walkthrough.
+
 ## Evaluation
 
 The [latest replay](docs/intent-results.md) passed 34/40 with zero measured violations.
