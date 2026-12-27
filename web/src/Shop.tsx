@@ -1,4 +1,5 @@
 import { Conversation } from "./Conversation"
+import { Invite } from "./Invite"
 import { Menu } from "./Menu"
 import { CartPanel } from "./CartPanel"
 import type { Preview, Profile } from "./types"
@@ -13,6 +14,7 @@ export function Shop({ token, profile, ai }: { token: string; profile: Profile; 
       {profile.allergens.length > 0 && " · Avoid " + profile.allergens.join(", ")}</p>
     <div role="status">{busy ? "Working…" : notice || (last && "Last action · " + last)}</div>
     {receipt && <p role="alert">Order placed · {receipt.order_id}. Open Orders for tracking.</p>}
+    {!token.startsWith("tw_") && <Invite token={token}/>}
     <fieldset className="layout" disabled={busy}>
       <Menu call={call} ai={ai} add={edit} chat={show =>
         <Conversation token={token} order={receipt?.order_id} add={edit} receive={event => {
