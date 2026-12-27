@@ -1,11 +1,14 @@
 import re
 
 from .genie import interpret
+from .limits import constraints_only, restrictions
 
 
 async def filters(text, limits, ai, usage):
     result = {}
-    if ai:
+    if constraints_only(text, restrictions(text)):
+        result["query"] = ""
+    elif ai:
         try:
             result = (await interpret(text, usage)).model_dump()
         except Exception:

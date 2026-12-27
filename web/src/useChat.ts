@@ -3,7 +3,7 @@ import { stream } from "./stream"
 import type { Cart, Dish, Match, Preview } from "./types"
 
 export type Event = { tool?: string; arguments?: object; reply?: string; message?: string
-  matches?: Match[]; quantity?: number; usual?: Dish; cart?: Cart; preview?: Preview }
+  alternatives?: Match[]; matches?: Match[]; quantity?: number; usual?: Dish; cart?: Cart; preview?: Preview }
 
 export function useChat(token: string, receive: (event: Event) => void) {
   const [events, setEvents] = useState<Event[]>([])

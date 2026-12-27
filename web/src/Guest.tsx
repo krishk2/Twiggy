@@ -1,3 +1,4 @@
+import { apiRoot } from "./endpoint"
 import { useEffect, useState } from "react"
 import type { Dish } from "./types"
 
@@ -6,7 +7,7 @@ export function Guest({ code }: { code: string }) {
   const [status, setStatus] = useState("Opening invitation...")
   async function submit(dish = "") {
     try {
-      const response = await fetch("/api/guest", {
+      const response = await fetch(apiRoot + "guest", {
         method: "POST", headers: { "Content-Type": "application/json", code },
         body: JSON.stringify({ dish }),
       })

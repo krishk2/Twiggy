@@ -14,9 +14,22 @@ async def choose(text, limits, ai, usage, call):
         return {"reply": "How many servings between 1 and 99?"}
     if "limit" in limits:
         args["max_price"] = min(args.get("max_price", limits["limit"]), limits["limit"] // count)
+    restaurant = re.match(r"order from ([^,]+\s\d+)(?:,|$)", text)
+    if restaurant:
+        args["query"] = restaurant[1]
     hits = (await call("search_restaurants", **args))["result"]
+    if restaurant:
+        hits = [hit for hit in hits if hit["name"].casefold() == restaurant[1].casefold()]
+        if not hits:
+            return {"matches": [], "reply": f"No eligible menu for {restaurant[1]}. "
+                    "Which restaurant should I try instead?"}
     if not hits:
-        return {"matches": [], "reply": "No eligible matches. Which alternative should I try?"}
+        if swap:
+            return {"reply": "No eligible replacement. Your cart is unchanged."}
+        response = unavailable(args, count)
+        if not re.search(r"\b(only|exactly)\b|no substitutes", text):
+            await suggest_alternatives(args, count, call, response)
+        return response
     if swap:
         cart = await call("view_cart")
         lines = [l for l in cart["lines"] if swap[1].removeprefix("the ") in l["dish"]["name"].lower()]
@@ -26,6 +39,38 @@ async def choose(text, limits, ai, usage, call):
                           replace_id=lines[0]["dish"]["id"], quantity=lines[0]["quantity"])
         return {"cart": cart, "reply": "Swapped for " + hits[0]["dish"]["name"] + "."}
     return {"matches": hits, "quantity": count, "reply": f"Choose a dish for {count} below."}
+
+
+def unavailable(args, count):
+    cap = args.get("max_price")
+    item = args.get("cuisine") or args.get("query") or "dish"
+    reason = f"No eligible match for {item}"
+    if count > 1:
+        reason += f" for {count} servings"
+    if cap is not None:
+        reason += f" at INR {cap} or less each"
+    question = "Change the dish or serving count?" if count > 1 else "What else should I look for?"
+    return {"matches": [], "reply": f"{reason}. {question}"}
+
+
+async def suggest_alternatives(args, count, call, response):
+    query = args.get("query", "")
+    if query in {"chicken biryani", "paneer biryani"}:
+        ingredient = query.split()[0]
+        other = {**args, "query": ingredient}
+        description = f"other {ingredient} dishes"
+    elif args.get("cuisine") == "Desserts":
+        other = {**args, "cuisine": "Street Food"}
+        description = "street-food snacks"
+    else:
+        return
+    hits = (await call("search_restaurants", **other))["result"]
+    if other.get("query"):
+        hits = [h for h in hits if other["query"] in h["dish"]["name"].lower()]
+    if hits:
+        response.update(alternatives=hits[:3], quantity=count,
+                        reply=f"No eligible {query or 'dessert'} found. "
+                        f"Would you like one of these {description} instead?")
 
 
 async def milder(name, call):
