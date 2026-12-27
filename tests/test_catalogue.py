@@ -1,5 +1,7 @@
 import pytest
 
+from app.web import suggestions
+
 
 def test_unauthorized(api):
     assert api.post("/mcp", json={}).status_code == 401
@@ -20,3 +22,22 @@ async def test_catalogue(customer):
         for dish in ("D0002", "D0754", "D0301"):
             assert (await client.call_tool("add_to_cart", {"dish_id": dish})).isError
         assert (await client.call_tool("view_cart", {})).structuredContent["total"] == 0
+
+
+@pytest.mark.anyio
+async def test_filtered_menu(customer):
+    async with customer(diet="nonveg", allergens=[]) as client:
+        async def search(args):
+            result = await client.call_tool("search_restaurants", args)
+            assert not result.isError
+            return result.structuredContent["result"]
+
+        before = await search({})
+        args = await suggestions("spicy vegetarian under 300 with no peanuts")
+        hits = await search(args)
+        assert hits
+        for hit in hits:
+            dish = hit["dish"]
+            assert dish["price"] < 300 and dish["spice_level"] >= 4
+            assert dish["veg_type"] == "veg" and "peanut" not in dish["allergens"]
+        assert await search({}) == before
