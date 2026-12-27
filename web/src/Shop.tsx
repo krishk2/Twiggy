@@ -11,10 +11,10 @@ export function Shop({ token, profile, ai }: { token: string; profile: Profile; 
     <p>{profile.city} · {profile.diet} · ₹{profile.budget} budget
       {profile.allergens.length > 0 && " · Avoid " + profile.allergens.join(", ")}</p>
     <div role="status">{busy ? "Working…" : notice || (last && "Last action · " + last)}</div>
-    {receipt && <p role="alert">Order placed · {receipt.order_id}</p>}
+    {receipt && <p role="alert">Order placed · {receipt.order_id}. Open Orders for tracking.</p>}
     <fieldset className="layout" disabled={busy}>
       <Menu call={call} ai={ai} add={edit}/>
-      <CartPanel cart={preview?.cart ?? cart} preview={preview} remove={id => edit(id, 0)}
+      <CartPanel cart={preview?.cart ?? cart} preview={preview} address={profile.address || profile.city} remove={(id, count) => edit(id, count, true)}
         review={async () => setPreview(await call<Preview>("preview_order"))}
         approve={approve} back={() => setPreview(undefined)}/>
     </fieldset>
