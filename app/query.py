@@ -16,9 +16,11 @@ async def filters(text, limits, ai, usage):
         result["query"] = dish[0]
     elif "dessert" in text or "chinese" in text:
         result.update(query="", cuisine="Desserts" if "dessert" in text else "Chinese")
-    elif limits or re.search(r"lunch|dinner|breakfast|khana|food", text):
-        if result.get("query", "").lower() in ("jain", "vegetarian", "light", "spicy"):
-            result["query"] = ""
+    elif re.search(r"\b(lunch|dinner|breakfast|food|khana|something)\b", text) and (
+            "diet" in limits or "min_spice" in limits):
+        result["query"] = ""
+    elif len(limits) > 1 or re.search(r"under|lunch|dinner|breakfast|khana|food", text):
+        result.setdefault("query", "")
     elif not result:
         result["query"] = text
     for key in ("min_spice", "max_eta"):
