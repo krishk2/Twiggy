@@ -4,6 +4,7 @@ from sqlalchemy import select
 from .auth import identify
 from .db import engine, users
 from .profile import Profile
+from .state import account
 
 router = APIRouter()
 
@@ -25,4 +26,17 @@ def onboard(profile: Profile, authorization: str = Header("")) -> Profile:
         if db.scalar(select(users.c.id).where(users.c.id == owner)):
             raise HTTPException(409, "Profile already exists")
         db.execute(users.insert().values(id=owner, data={"profile": profile.model_dump()}))
+    return profile
+
+
+@router.patch("/api/profile")
+def update(profile: Profile, authorization: str = Header("")) -> Profile:
+    owner = identify(authorization)
+    if not owner.startswith("web:") or authorization.split()[-1].startswith("tw_"):
+        raise HTTPException(403, "Sign in to change preferences")
+    if not profile.address.strip():
+        raise HTTPException(422, "Delivery address required")
+    with account(owner, write=True) as (_, _, state):
+        state.clear()
+        state["profile"] = profile.model_dump()
     return profile
