@@ -4,12 +4,35 @@ from typing import get_args
 from .profile import Allergen
 
 
+PRICE = re.compile(r"(under|below|up to)\s*(?:₹|inr|rs\.?)?\s*(\d+)")
+ETA = re.compile(r"(\d+)\s*min(?:ute)?s?\b")
+
+
+def constraints_only(text, requested):
+    """Skip free-text inference only when every term is accounted for."""
+    if not requested:
+        return False
+    rest = PRICE.sub(" ", ETA.sub(" ", text.lower().replace("tree nuts", "tree_nut")))
+    words = set(re.findall(r"\w+", rest))
+    allowed = set("a an the i am order get me please show want something food meal "
+                  "lunch dinner breakfast that arrives in within with and".split())
+    if "diet" in requested:
+        allowed.update(("veg", "vegetarian", "jain"))
+    if "min_spice" in requested:
+        allowed.update(("spicy", "teekha", "not", "less", "kam"))
+    if "avoid" in requested:
+        allowed.update("without no allergic to avoid bina free".split())
+        for item in requested["avoid"]:
+            allowed.update((item, item + "s"))
+    return words <= allowed
+
+
 def restrictions(text):
     text = text.lower().replace("tree nuts", "tree_nut")
     avoid = [a for a in get_args(Allergen) if re.search(
         rf"(?:without|no|allergic to|avoid|bina) {a}s?\b|{a}[- ]free", text)]
-    price = re.search(r"(under|below|up to)\s*₹?\s*(\d+)", text)
-    eta = re.search(r"(\d+)\s*min", text)
+    price = PRICE.search(text)
+    eta = ETA.search(text)
     result = {}
     if avoid:
         result["avoid"] = avoid
