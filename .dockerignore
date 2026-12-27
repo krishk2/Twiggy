@@ -1,0 +1,9 @@
+*
+!requirements.txt
+!app/
+!web/
+web/node_modules/
+web/dist/
+web/test-results/
+web/.env*
+app/__pycache__/
