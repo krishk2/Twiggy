@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import type { Match } from "./types"
 import type { Call } from "./useTools"
-export function Menu({ call, ai, add }: { call: Call; ai: boolean; add: (id: string) => void }) {
+export function Menu({ call, ai, add, chat }: { chat: (show: (rows: Match[]) => void) => React.ReactNode; call: Call; ai: boolean; add: (id: string) => void }) {
   const [matches, setMatches] = useState<Match[]>()
   async function search(message: string) {
     const result = await call<{ result: Match[] }>(ai && message ? "suggest" : "search_restaurants",
@@ -11,6 +11,7 @@ export function Menu({ call, ai, add }: { call: Call; ai: boolean; add: (id: str
   useEffect(() => { void search("") }, [call])
   return <section>
     <h1>What sounds good?</h1>
+    {chat(setMatches)}
     <form className="search" onSubmit={e => {
       e.preventDefault()
       void search(String(new FormData(e.currentTarget).get("q")))
