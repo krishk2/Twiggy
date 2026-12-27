@@ -1,12 +1,15 @@
 services:
   - type: web
     name: twiggy
+    branch: deploy/render-staging
     runtime: docker
     autoDeployTrigger: "off"
     plan: free
     region: frankfurt
     healthCheckPath: /healthz
     envVars:
+      - key: UI_ORIGIN
+        sync: false
       - key: PORT
         value: "8000"
       - key: DATABASE_URL
@@ -17,3 +20,18 @@ services:
         sync: false
       - key: GROQ_API_KEY
         sync: false
+  - type: web
+    name: twiggy-ui
+    branch: deploy/render-staging
+    runtime: static
+    rootDir: web
+    buildCommand: npm install --include=dev && npm run build
+    staticPublishPath: ./dist
+    autoDeployTrigger: "off"
+    envVars:
+      - key: VITE_API_ORIGIN
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
