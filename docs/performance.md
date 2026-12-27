@@ -25,3 +25,20 @@ still checks credentials. Account state and cart quotes are never cached.
 The new Render region setting was not deployed or measured. A connection
 ping still averaged 155 ms. Repeat with fresh Groq quota and measure again
 from the Frankfurt API host before attributing gains to placement.
+
+## CPU and local control
+
+The API and benchmark shared a process. Sampled CPU work dropped from
+91.31 to 10.65 CPU seconds, while total host utilization rose from 59% to
+94% across four logical processors. The event loop still had a 926 ms P95
+delay after optimization. These numbers do not measure database server CPU.
+
+A second control forced the same local parser on SQLite for both revisions.
+The baseline had transport errors on IDs 14 and 15. Among the 38 paired
+completions, mean latency fell from 13.83 to 0.77 seconds. Host CPU was near
+100% during both runs. These results describe this machine under contention,
+not an expected production speedup.
+
+Measure again on a quiet machine with provider headroom. Compare first
+response time independently of test-account setup, preview and history.
+The evaluator uses opaque bearer tokens, not Supabase email sessions.
