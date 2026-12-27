@@ -20,6 +20,14 @@ Every token request creates an isolated test account. The token expires in 24 ho
    ₹2,000 obtain a second approval and include the returned second_confirmation_id.
 5. Use the order_id for `track_order` or `cancel_order` within the first 25 seconds.
 
-For browser tests start the web demo on port 5173 without cloud credentials.
+The API tests create real evaluator profiles and simulated orders in the
+running service. Use a dedicated database. Mocked account tests instead use
+a disposable SQLite database. To reproduce the final benchmark, run both API
+and benchmark with DATABASE_URL set to the same seeded SQLite file. Configure
+Groq in the benchmark process. A cloud run will target your configured database.
+
+For browser tests start the Vite server on port 5173. Playwright intercepts
+the public configuration to isolate demo checkout and the simulated login.
+The checkout test still uses the running API and its database.
 In `web/` run `npx.cmd playwright install chromium --only-shell` then
 `npm.cmd test`. Use `npm.cmd run build` to check TypeScript and bundle the UI.
