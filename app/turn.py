@@ -1,11 +1,14 @@
-from .client import connect
+from contextlib import nullcontext
+
+from .workflow import Workflow
 from .conversation import respond
 
 
-async def turn(user, message, authorization, ai, emit):
+async def turn(user, message, authorization, ai, emit, workflow=None):
     usage = {}
     try:
-        async with connect(authorization) as session:
+        scope = nullcontext(workflow) if workflow else Workflow(authorization)
+        async with scope as session:
             async def call(name, **args):
                 emit({"tool": name, "arguments": args})
                 result = await session.call_tool(name, args)
