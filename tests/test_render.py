@@ -27,3 +27,21 @@ def test_render_fails_closed(bad):
     with pytest.raises(ValidationError) as error:
         Settings(_env_file=None, **(RENDER | bad))
     assert "p%40ss" not in str(error.value)
+
+
+def test_pooler_routing():
+    host = "aws-0-eu-central-1.pooler.supabase.com"
+    config = RENDER | dict(supabase_pooler_host=host,
+                           database_url="postgres://postgres:p%40ss@db.example.supabase.co/postgres")
+    url = make_url(Settings(_env_file=None, **config).database_url)
+    assert (url.host, url.port, url.username) == (host, 5432, "postgres.example")
+    assert url.password == "p@ss" and url.query["sslmode"] == "require"
+    config["database_url"] = url.render_as_string(hide_password=False)
+    assert make_url(Settings(_env_file=None, **config).database_url) == url
+
+
+def test_reject_foreign_pooler():
+    config = RENDER | dict(supabase_pooler_host="pooler.example.org",
+                           database_url="postgres://postgres:p@db.example.supabase.co/postgres")
+    with pytest.raises(ValidationError, match="Invalid Supabase pooler"):
+        Settings(_env_file=None, **config)
