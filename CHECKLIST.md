@@ -16,10 +16,14 @@
 - [x] [Architecture](ARCHITECTURE.md), Dockerfile, Render configuration and demo notes.
 - [x] Checked the six failures against the catalogue. No eligible exact matches were found.
 - [x] Docker build and offline smoke tests passed for the storefront, assets, health and MCP rejection.
-- [x] 28 backend tests and 4 Playwright tests passed on an isolated local catalogue.
+- [x] 38 backend tests and 5 Playwright tests passed on an isolated local catalogue.
       Local login, recovery and guest tests use simulated endpoints.
-- [x] The local Genie replay passed 34/40 with zero constraint violations and
-      15 model fallbacks. The same six cases failed (5, 6, 15, 20, 29, 34).
+- [x] [All 40 replay results](docs/intent-results.md) show 34 passes and zero measured
+      constraint violations. Groq rate limiting led to 23 model fallbacks.
+- [x] [Audited all six blocked requests](docs/intent-audit.md). IDs 15, 20 and 29 offer
+      opt-in alternatives. IDs 5, 6 and 34 ask for clarification. No carts changed.
+- [x] A separate INR 2,860 test verified the second challenge and the evaluator's
+      rejection of that total under an INR 400 budget.
 
 ## Render verification (2026-12-27)
 
