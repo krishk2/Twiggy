@@ -1,3 +1,5 @@
+import { Conversation } from "./Conversation"
+import { dialogue } from "./dialogue"
 import { Menu } from "./Menu"
 import { CartPanel } from "./CartPanel"
 import type { Preview, Profile } from "./types"
@@ -6,14 +8,15 @@ import { useTools } from "./useTools"
 
 export function Shop({ token, profile, ai }: { token: string; profile: Profile; ai: boolean }) {
   const { call, busy, notice, last } = useTools(token)
-  const { cart, preview, setPreview, receipt, edit, approve } = useCart(call)
+  const { cart, setCart, preview, setPreview, receipt, edit, approve } = useCart(call)
   return <>
     <p>{profile.city} · {profile.diet} · ₹{profile.budget} budget
       {profile.allergens.length > 0 && " · Avoid " + profile.allergens.join(", ")}</p>
     <div role="status">{busy ? "Working…" : notice || (last && "Last action · " + last)}</div>
     {receipt && <p role="alert">Order placed · {receipt.order_id}. Open Orders for tracking.</p>}
     <fieldset className="layout" disabled={busy}>
-      <Menu call={call} ai={ai} add={edit}/>
+      <Menu call={call} ai={ai} add={edit} chat={show =>
+        <Conversation last={last} send={dialogue(cart, call, c => { setPreview(undefined); setCart(c) }, show, setPreview)}/>} />
       <CartPanel cart={preview?.cart ?? cart} preview={preview} address={profile.address || profile.city} remove={(id, count) => edit(id, count, true)}
         review={async () => setPreview(await call<Preview>("preview_order"))}
         approve={approve} back={() => setPreview(undefined)}/>
