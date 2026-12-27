@@ -1,5 +1,7 @@
 # Twiggy
 
+[Objective checklist](CHECKLIST.md) · [Supabase authentication](docs/supabase.md)
+
 FastAPI hosts eight commerce tools at `/mcp`. The React demo calls them through
 the Python MCP client. Orders, delivery times and addresses are simulated.
 
@@ -23,7 +25,7 @@ npm.cmd install --no-package-lock
 npm.cmd run dev
 ```
 
-Open http://localhost:5173. Without Supabase configuration each page load
+Open http://localhost:5173. Without Supabase configuration each new browser tab
 starts a new vegetarian demo account in Bengaluru with a ₹500 budget and a
 peanut exclusion. Try “dosa”, add one dish and review before placing.
 See [configuration and scope](docs/setup.md) and [MCP tests](docs/testing.md).
