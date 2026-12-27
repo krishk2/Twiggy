@@ -18,10 +18,12 @@
 ## Pending verification
 
 - [ ] M1 Use a controlled inbox for live signup, email confirmation, login and recovery.
-- [ ] Repeat the six unsuccessful intents and investigate missing menu options.
+- [x] Checked the six failures against the catalogue. No eligible exact matches were found.
 - [ ] Bonus voice input/output, Hindi and Hinglish, time suggestions and guest links
       need device and two-browser checks. Guest restrictions have backend tests.
-- [ ] Build the Docker image and [deploy](docs/deploy.md) with HTTPS.
+- [x] Docker build and offline smoke tests passed for the storefront, assets, health and MCP rejection.
+- [x] 11 backend tests and 3 Playwright tests passed. Guest and login screens use simulated endpoints.
+- [ ] [Deploy](docs/deploy.md) with HTTPS.
 - [ ] Demonstrate public MCP in Inspector and verify repository visibility and unlock time.
 
 See [Supabase](docs/supabase.md) and [tests](docs/testing.md).
