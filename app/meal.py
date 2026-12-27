@@ -18,4 +18,4 @@ def remember(user, text):
             state["limits"] = limits
             state.pop("preview", None)
             quote(db, profile, state)
-        return limits
+        return {**limits, "limit": min(profile.budget, limits.get("limit", profile.budget))}
