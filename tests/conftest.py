@@ -2,6 +2,7 @@ import httpx
 import pytest
 
 from app.client import connect
+from app.config import settings
 
 
 @pytest.fixture
@@ -11,7 +12,7 @@ def anyio_backend():
 
 @pytest.fixture
 def api():
-    with httpx.Client(base_url="http://127.0.0.1:8000", trust_env=False) as http:
+    with httpx.Client(base_url=settings.mcp_url.removesuffix("/mcp"), timeout=30, trust_env=False) as http:
         yield http
 
 
