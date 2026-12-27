@@ -11,7 +11,7 @@ async def choose(text, limits, ai, usage, call):
     if not 1 <= count <= 99:
         return {"reply": "How many servings between 1 and 99?"}
     if "limit" in limits:
-        args["max_price"] = limits["limit"] // count
+        args["max_price"] = min(args.get("max_price", limits["limit"]), limits["limit"] // count)
     hits = (await call("search_restaurants", **args))["result"]
     if not hits:
         return {"matches": [], "reply": "No eligible matches. Which alternative should I try?"}
