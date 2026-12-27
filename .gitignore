@@ -17,6 +17,7 @@ test-results/
 *.zip
 /1797832421911-twiggy_genie_v1/
 /output/
+/evaluation.json
 /Twiggy-Genie-Plan.*
 /audit_twiggy.py
 /data/
