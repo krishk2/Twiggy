@@ -1,8 +1,26 @@
+import os
+from tempfile import TemporaryDirectory
+
 import httpx
 import pytest
 
+scratch = TemporaryDirectory(ignore_cleanup_errors=True)
+os.environ["DATABASE_URL"] = "sqlite:///" + scratch.name + "/accounts.db"
+
+from app.db import engine
+from app.seed import seed
 from app.client import connect
 from app.config import settings
+
+
+@pytest.fixture(scope="session", autouse=True)
+def accounts():
+    if str(engine.url) != os.environ["DATABASE_URL"]:
+        raise RuntimeError("Tests require a disposable account database")
+    seed()
+    yield
+    engine.dispose()
+    scratch.cleanup()
 
 
 @pytest.fixture
