@@ -2,11 +2,11 @@
 
 Use [New Blueprint](https://dashboard.render.com/blueprints) and grant access to
 `krishk2/Twiggy`. Select `deploy/render-staging` and the root `render.yaml`.
-Review the Frankfurt free Docker web service. Stop before applying if you
+Review the twiggy-ui static site and the Frankfurt twiggy Docker web service. Stop before applying if you
 only want to stage. Applying creates the public service and starts a deploy.
 Automatic deploys from later Git commits are disabled.
 
-## Set only four values in Render
+## Backend environment
 
 | Variable | Value |
 | --- | --- |
@@ -14,14 +14,19 @@ Automatic deploys from later Git commits are disabled.
 | SUPABASE_URL | Accio-Job project URL |
 | SUPABASE_PUBLISHABLE_KEY | Browser-safe publishable key |
 | GROQ_API_KEY | Server-side Groq API key |
+| UI_ORIGIN | Exact HTTPS origin of the static site |
 
 Never upload the full `.env`. Render supplies the public HTTPS origin.
-Keep port 8000 and loopback MCP. Startup only checks existing data and assets.
+Keep port 8000 and loopback MCP. Startup checks the existing tables and catalogue.
+Set VITE_API_ORIGIN on the static site to the backend HTTPS origin. Use the
+assigned Render URLs or your configured custom domains, without paths.
+If Render assigns different hostnames than expected, update both values,
+rebuild the static site and redeploy the backend.
 Do not run the seed command or migrations on deploy.
 
 ## After an authorized launch
 
-Check `/healthz` and `/`. Allow the exact Render HTTPS origin in Supabase
+Check `/healthz` on the backend and `/` on the static site. Allow the exact static site origin in Supabase
 Auth redirects before testing signup and recovery. Check `/mcp` without
 credentials for HTTP 401, then follow [the Inspector checks](testing.md).
 Check Groq quota before measuring latency. See [performance](performance.md).
