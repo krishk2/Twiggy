@@ -46,6 +46,50 @@ Streamable HTTP MCP client against `https://twiggy-akaw.onrender.com/mcp` (or
 `confirmation_id` from `preview_order` (and a second confirmation for totals
 above ₹2,000). See [docs/testing.md](docs/testing.md) for the full walkthrough.
 
+## Test logins and authentication
+
+- **Automated MCP / evaluator clients:** use `POST /api/eval/token` above to
+  create an isolated test account and bearer token (expires in 24 hours). No
+  hard-coded production password is checked into the repository.
+- **Live web app (https://twiggy-ui.onrender.com):** uses Supabase Auth email
+  sign-up, confirmation, login, and password recovery. Create an account in the
+  UI to test persisted profiles, order history, and checkout.
+- **Local demo mode:** when `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` are
+  unset, each browser tab creates an isolated vegetarian Bengaluru demo user
+  (₹500 budget, peanut exclusion) via `/api/eval/token`.
+
+## Feature status
+
+See [CHECKLIST.md](CHECKLIST.md) for the full verified status:
+
+- **Done & verified:** M1 (Supabase Auth + profile + recovery), M2 (commerce
+  API, ETA, closed-restaurant block, 5-stage simulator), M3 (8 typed MCP tools
+  over Streamable HTTP with bearer auth & confirmation flow), M4 (Genie
+  multi-turn chat, clarification, cart preview before approval), M5 (code-level
+  diet/allergen/budget/injection/double-confirmation guardrails), M6 (40-intent
+  eval harness), G1 (NDJSON streaming tool trace), G2 ("my usual" history
+  recall), G3 (SSE live order status).
+- **Pending manual/device verification:** signup email confirmation redirect
+  retest after updating Supabase redirect URLs (previously hit HTTP 429 email
+  rate limit), public MCP Inspector walkthrough, and live device/two-browser
+  checks for bonus voice I/O, Hindi/Hinglish, time suggestions, and guest links.
+
+## AI usage log
+
+- **Runtime LLM (Genie & benchmark):** `openai/gpt-oss-20b` via Groq (`MODEL_ID`
+  in [.env.example](.env.example)), receiving search text only (never database
+  credentials or stripped restaurant descriptions). Code enforces all safety
+  filters and checkout approvals; when Groq returns HTTP 429, parsing falls back
+  to deterministic local rules.
+- **Reported benchmark token usage:** earlier SQLite run logged 4,922 input and
+  4,345 output tokens (est. $0.00240 total, $0.000060/case at Groq list prices
+  of $0.17 / $0.36 per 1M). The latest replay hit Groq HTTP 429, so 23 model
+  attempts used local fallback with 0 reported tokens.
+- **Development tooling:** AI coding assistants were used to help draft code,
+  tests, documentation, and deployment checks; all behaviors reported here and
+  in [CHECKLIST.md](CHECKLIST.md) were verified against pytest, Playwright,
+  local/hosted eval replays, and live endpoint checks.
+
 ## Evaluation
 
 The [latest replay](docs/intent-results.md) passed 34/40 with zero measured violations.
@@ -83,7 +127,9 @@ only these checks. The two runs used different databases and evaluation steps.
 [Architecture](ARCHITECTURE.md) · [Deployment and walkthrough](docs/deploy.md)
 
 ## Local setup
-Use Python 3.12, uv and Node 22.19+ on Windows. Download the
+Use Python 3.12, uv and Node 22.19+ on Windows. Copy
+[.env.example](.env.example) to `.env` (defaults to local SQLite; configure
+Supabase and `GROQ_API_KEY` for full hosted auth and LLM parsing). Download the
 [original v1 dataset](https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip)
 to the repository root with its original filename. Run these commands in PowerShell.
 
