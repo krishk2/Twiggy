@@ -7,9 +7,9 @@ export function useCart(call: Call) {
   const [preview, setPreview] = useState<Preview>()
   const [receipt, setReceipt] = useState<Order>()
   useEffect(() => { call<Cart>("view_cart").then(c => c && setCart(c)) }, [call])
-  async function edit(dish_id: string, quantity = 1) {
+  async function edit(dish_id: string, quantity = 1, set_quantity = false) {
     setPreview(undefined)
-    const result = await call<Cart>("add_to_cart", { dish_id, quantity })
+    const result = await call<Cart>("add_to_cart", { dish_id, quantity, set_quantity })
     if (result) setCart(result)
   }
   async function approve() {
