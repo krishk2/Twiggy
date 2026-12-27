@@ -1,6 +1,8 @@
+import { apiRoot } from "./endpoint"
+
 export async function stream<T>(path: string, token: string, receive: (value: T) => void,
                                 message?: string, signal?: AbortSignal) {
-  const response = await fetch("/api/" + path, {
+  const response = await fetch(apiRoot + path, {
     method: message ? "POST" : "GET",
     headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
     body: message && JSON.stringify({ message }),

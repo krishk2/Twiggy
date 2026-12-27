@@ -1,5 +1,7 @@
+import { apiRoot } from "./endpoint"
+
 export async function request<T>(path: string, token = "", data?: object, method = "POST"): Promise<T> {
-  const response = await fetch("/api/" + path, {
+  const response = await fetch(apiRoot + path, {
     method: data ? method : "GET",
     headers: {
       "Content-Type": "application/json",
