@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client"
 import { createClient } from "@supabase/supabase-js"
+import { Guest } from "./Guest"
 import { App } from "./App"
 import { Login } from "./Login"
 import { demo, request } from "./api"
@@ -9,6 +10,10 @@ import "./account.css"
 
 const root = createRoot(document.getElementById("root")!)
 async function start() {
+  if (location.hash.startsWith("#join=")) {
+    root.render(<Guest code={location.hash.slice(6)}/>)
+    return
+  }
   const config = await request<{ url: string; key: string; ai: boolean }>("config")
   if (!config.url || !config.key) {
     let token = sessionStorage.getItem("twiggy-demo")
