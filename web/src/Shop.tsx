@@ -1,5 +1,4 @@
 import { Conversation } from "./Conversation"
-import { dialogue } from "./dialogue"
 import { Menu } from "./Menu"
 import { CartPanel } from "./CartPanel"
 import type { Preview, Profile } from "./types"
@@ -16,7 +15,12 @@ export function Shop({ token, profile, ai }: { token: string; profile: Profile; 
     {receipt && <p role="alert">Order placed · {receipt.order_id}. Open Orders for tracking.</p>}
     <fieldset className="layout" disabled={busy}>
       <Menu call={call} ai={ai} add={edit} chat={show =>
-        <Conversation last={last} send={dialogue(cart, call, c => { setPreview(undefined); setCart(c) }, show, setPreview)}/>} />
+        <Conversation token={token} order={receipt?.order_id} add={edit} receive={event => {
+          if (event.message) setPreview(undefined)
+          if (event.matches) show(event.matches, event.quantity)
+          if (event.cart) setCart(event.cart)
+          if (event.preview) setPreview(event.preview)
+        }}/>} />
       <CartPanel cart={preview?.cart ?? cart} preview={preview} address={profile.address || profile.city} remove={(id, count) => edit(id, count, true)}
         review={async () => setPreview(await call<Preview>("preview_order"))}
         approve={approve} back={() => setPreview(undefined)}/>
