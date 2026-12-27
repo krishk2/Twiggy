@@ -12,6 +12,8 @@ services:
         sync: false
       - key: PORT
         value: "8000"
+      - key: SUPABASE_POOLER_HOST
+        value: aws-0-eu-central-1.pooler.supabase.com
       - key: DATABASE_URL
         sync: false
       - key: SUPABASE_URL

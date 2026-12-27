@@ -1,3 +1,5 @@
+import re
+
 import jwt
 from sqlalchemy.engine import make_url
 from pydantic import model_validator
@@ -11,6 +13,7 @@ class Settings(BaseSettings):
     render_external_url: str = ""
     database_url: str = "sqlite:///twiggy.db"
     supabase_url: str = ""
+    supabase_pooler_host: str = ""
     supabase_publishable_key: str = ""
     groq_api_key: str = ""
     model_id: str = "openai/gpt-oss-20b"
@@ -44,6 +47,14 @@ class Settings(BaseSettings):
         if not self.database_url.startswith("postgresql+psycopg://"):
             raise ValueError("Render requires a PostgreSQL database")
         url = make_url(self.database_url)
+        direct = re.fullmatch(r"db\.([a-z0-9]+)\.supabase\.co", url.host or "")
+        if direct and self.supabase_pooler_host:
+            pooler = self.supabase_pooler_host
+            if not re.fullmatch(r"aws-\d+-[a-z0-9-]+\.pooler\.supabase\.com", pooler):
+                raise ValueError("Invalid Supabase pooler host")
+            if not url.username or url.query.keys() & {"host", "hostaddr", "port", "user"}:
+                raise ValueError("Use a single Supabase database endpoint")
+            url = url.set(host=pooler, port=5432, username=f"{url.username}.{direct[1]}")
         mode = url.query.get("sslmode", "require")
         if mode not in ("require", "verify-ca", "verify-full"):
             raise ValueError("Render requires PostgreSQL TLS")
