@@ -2,7 +2,8 @@ from sqlalchemy import JSON, Column, Float, MetaData, String, Table, create_engi
 
 from .config import settings
 
-engine = create_engine(settings.database_url, pool_pre_ping=True)
+options = {"prepare_threshold": None} if settings.database_url.startswith("postgresql") else {}
+engine = create_engine(settings.database_url, pool_pre_ping=True, connect_args=options)
 schema = MetaData()
 
 
