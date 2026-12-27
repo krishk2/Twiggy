@@ -1,27 +1,17 @@
 # Configuration
 
-Copy `.env.example` to `.env` at the repository root. Keep it private.
-Use SQLite locally or set DATABASE_URL to a Supabase PostgreSQL connection
-using `postgresql+psycopg://` and TLS. Seed only a development database.
-The seed command replaces the two catalogue tables' contents on each run.
-It enables RLS on the Twiggy tables with no browser policies. Use a trusted
-backend owner connection. The Python service enforces user ownership.
+Copy `.env.example` to `.env`. Follow [Supabase setup](supabase.md) before
+starting the API. Use a dedicated project. Seeding replaces both catalogue
+tables. Keep the database URL and Groq key on the server.
 
-For email sign-in set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.
-FastAPI validates sessions with Supabase Auth. Configure SMTP for external
-verification emails. Never enter a secret or service role key in the publishable
-key setting. Restart the API after changing settings. A customer's first
-login opens profile setup. Later profile edits reset the cart. The browser sends a Supabase access token to the API.
+Signed-in chat sends search text to Groq. The model can suggest filters only.
+Keep medical restrictions in the profile. Free text has limited language
+coverage and the menu cannot account for kitchen cross-contact.
+Use "reset filters" to clear the current meal restrictions.
+The profile remains active. Profile edits clear the cart and invitations.
 
-Set GROQ_API_KEY only for opt-in search suggestions on signed-in accounts.
-The model gets the search text and can only propose filters. Add dietary
-restrictions during onboarding. Free text is not a reliable safety filter.
+Delivery estimates combine preparation and travel at 20 km/h. Optional
+coordinates override the city centre. Each cart supports one restaurant.
+Orders, delivery, group checkout and fees are simulated.
 
-## Work remaining
-
-This is a development scaffold. The production permissions
-strategy, abuse limits, live order events, full conversational edits,
-request-specific constraints, OAuth discovery, 40-case evaluation report
-and deployment remain open. ETA uses a city center and 20 km/h.
-The simulator uses one restaurant per cart and zero fees. Actual user consent
-in an external assistant depends on that client's confirmation UI.
+See [deployment](deploy.md) and [current status](../CHECKLIST.md).
