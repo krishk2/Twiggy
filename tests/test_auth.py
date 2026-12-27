@@ -2,11 +2,11 @@ from uuid import uuid4
 
 import httpx
 import pytest
+from fastapi import HTTPException
 
 from app.access import access
 from app.auth import identify
 from app.config import settings
-from fastapi import HTTPException
 
 
 def test_customer(monkeypatch):

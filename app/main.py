@@ -2,8 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from . import accounts, basket, checkout, discovery, eval, tracking  # noqa: F401
-from . import access, history
+from . import access, accounts, basket, checkout, discovery, eval, history, tracking  # noqa: F401
 from .gateway import AuthenticatedMCP
 from .transport import mcp
 from .web import router as web_router
