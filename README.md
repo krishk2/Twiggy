@@ -26,7 +26,11 @@ The harness checks profile, price, spice, delivery and premature placement,
 accepts expected refusals or clarification, and previews the first offered match.
 It stops before approval. Separate tests exercise checkout and double confirmation.
 IDs 5, 6, 15, 20, 29 and 34 returned no matches and were scored as failures.
-These are 40 rows with 13 distinct prompts. Zero measured violations covers
+I cross-checked these against open restaurants and eligible dishes.
+Pune lacked paneer biryani, Bengaluru lacked Spice House 7, and Delhi
+and Pune had no matching chicken biryani at INR 250 or less per serving.
+Mumbai and Hyderabad had no eligible Desserts listing below INR 150.
+[Per-case measurements](docs/results.md) cover 40 rows with 13 distinct prompts. Zero measured violations covers
 only these checks. The two runs used different databases and evaluation steps.
 
 [Architecture](ARCHITECTURE.md) · [Deployment and walkthrough](docs/deploy.md)
