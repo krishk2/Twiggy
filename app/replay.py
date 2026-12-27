@@ -9,6 +9,7 @@ from .config import settings
 from .selection import select_first
 from .scoring import score
 from .turn import turn
+from .workflow import Workflow
 
 
 async def replay(case):
@@ -20,10 +21,11 @@ async def replay(case):
         auth = "Bearer " + response.json()["token"]
         events = []
         user = await asyncio.to_thread(identify, auth)
-        await turn(user, case["text"], auth, True, events.append)
-        answer = events[-2]
-        passed, violation = score(case, answer)
-        reviewed, extra = await select_first(auth, answer)
+        async with Workflow(auth) as workflow:
+            await turn(user, case["text"], auth, True, events.append, workflow)
+            answer = events[-2]
+            passed, violation = score(case, answer)
+            reviewed, extra = await select_first(auth, answer, workflow)
         history = await http.get("/api/orders", headers={"Authorization": auth})
         history.raise_for_status()
         premature = bool(history.json())
