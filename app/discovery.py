@@ -1,8 +1,7 @@
 from typing import Literal
 
-from typing_extensions import TypedDict
-
 from sqlalchemy import select
+from typing_extensions import TypedDict
 
 from .db import dishes
 from .preferences import constrained

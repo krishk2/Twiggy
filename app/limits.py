@@ -3,7 +3,6 @@ from typing import get_args
 
 from .profile import Allergen
 
-
 PRICE = re.compile(r"(under|below|up to)\s*(?:₹|inr|rs\.?)?\s*(\d+)")
 ETA = re.compile(r"(\d+)\s*min(?:ute)?s?\b")
 
@@ -14,14 +13,17 @@ def constraints_only(text, requested):
         return False
     rest = PRICE.sub(" ", ETA.sub(" ", text.lower().replace("tree nuts", "tree_nut")))
     words = set(re.findall(r"\w+", rest))
-    allowed = set("a an the i am order get me please show want something food meal "
-                  "lunch dinner breakfast that arrives in within with and".split())
+    allowed = {
+        "a", "an", "the", "i", "am", "order", "get", "me", "please", "show", "want",
+        "something", "food", "meal", "lunch", "dinner", "breakfast", "that", "arrives",
+        "in", "within", "with", "and",
+    }
     if "diet" in requested:
         allowed.update(("veg", "vegetarian", "jain"))
     if "min_spice" in requested:
         allowed.update(("spicy", "teekha", "not", "less", "kam"))
     if "avoid" in requested:
-        allowed.update("without no allergic to avoid bina free".split())
+        allowed.update(("without", "no", "allergic", "to", "avoid", "bina", "free"))
         for item in requested["avoid"]:
             allowed.update((item, item + "s"))
     return words <= allowed
