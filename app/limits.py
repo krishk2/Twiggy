@@ -21,6 +21,8 @@ def restrictions(text):
         result["diet"] = "jain"
     elif re.search(r"(?<!non[ -])\bveg(?:etarian)?\b", text):
         result["diet"] = "veg"
-    if "spicy" in text or "teekha" in text:
+    if "less spicy" in text or "not spicy" in text or "kam teekha" in text:
+        result["min_spice"] = 0
+    elif "spicy" in text or "teekha" in text:
         result["min_spice"] = 4
     return result
