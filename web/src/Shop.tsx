@@ -19,7 +19,8 @@ export function Shop({ token, profile, ai }: { token: string; profile: Profile; 
       <Menu call={call} ai={ai} add={edit} chat={show =>
         <Conversation token={token} order={receipt?.order_id} add={edit} receive={event => {
           if (event.message) setPreview(undefined)
-          if (event.matches) show(event.matches, event.quantity)
+          if (event.alternatives) show(event.alternatives, event.quantity, true)
+          else if (event.matches) show(event.matches, event.quantity)
           if (event.cart) setCart(event.cart)
           if (event.preview) setPreview(event.preview)
         }}/>} />
