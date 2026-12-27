@@ -19,7 +19,7 @@ def quote(db, profile, state):
     profile = constrained(profile, limits)
     lines = []
     total = 0
-    seller = None
+    seller = place = None
     items = state.get("items", {})
     rows = cart_rows(db, items)
     if rows.keys() != items.keys():
@@ -33,7 +33,7 @@ def quote(db, profile, state):
         seller = item["restaurant_id"]
         total += item["price"] * quantity
         lines.append({"dish": item, "quantity": quantity})
-    check_delivery(db, profile, limits, lines)
+    check_delivery(db, profile, limits, lines, place)
     if total > profile.budget:
         raise ValueError("Cart exceeds your budget")
     return {"lines": lines, "total": total, "restaurant_id": seller}

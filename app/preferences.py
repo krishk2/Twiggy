@@ -12,14 +12,16 @@ def constrained(profile, limits):
     })
 
 
-def check_delivery(db, profile, limits, lines):
-    if not lines:
+def check_delivery(db, profile, limits, lines, place=None):
+    if not lines or "max_eta" not in limits:
         return
-    from .search import search
+    from .catalogue import lookup
+    from .db import restaurants
+    from .search import city_places, travel
 
-    if limits.get("max_eta"):
-        travel = {r["id"]: t for r, t in search(db, profile, "", 0)}
-        for line in lines:
-            dish = line["dish"]
-            if dish["prep_minutes"] + travel[dish["restaurant_id"]] > limits["max_eta"]:
-                raise ValueError("Delivery too late")
+    if place is None:
+        place = lookup(db, restaurants, lines[0]["dish"]["restaurant_id"])
+    city = city_places(db, profile) if profile.latitude is None else []
+    minutes = travel(place, city, profile)
+    if any(line["dish"]["prep_minutes"] + minutes > limits["max_eta"] for line in lines):
+        raise ValueError("Delivery too late")
