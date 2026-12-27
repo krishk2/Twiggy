@@ -2,14 +2,13 @@ services:
   - type: web
     name: twiggy
     runtime: docker
+    autoDeployTrigger: "off"
     plan: free
     region: frankfurt
     healthCheckPath: /healthz
     envVars:
       - key: PORT
         value: "8000"
-      - key: PUBLIC_ORIGIN
-        sync: false
       - key: DATABASE_URL
         sync: false
       - key: SUPABASE_URL
