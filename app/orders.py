@@ -13,13 +13,16 @@ def status(db, owner, order_id, cancel=False):
     row = db.scalar(select(orders.c.data).where(owned).with_for_update())
     if not row:
         raise ValueError("Order not found")
-    elapsed = max(0, time.time() - row["placed"])
-    stage = next(name for start, name in reversed(STAGES) if elapsed >= start)
-    if row.get("cancelled"):
-        stage = "CANCELLED"
-    elif cancel:
+    stage = stage_at(row)
+    if cancel and stage != "CANCELLED":
         if stage not in ("PLACED", "ACCEPTED"):
             raise ValueError("Too late to cancel")
         stage = "CANCELLED"
         db.execute(orders.update().where(owned).values(data={**row, "cancelled": True}))
     return {"order_id": order_id, "status": stage, "total": row["cart"]["total"]}
+
+
+def stage_at(row):
+    elapsed = max(0, time.time() - row["placed"])
+    stage = next(name for start, name in reversed(STAGES) if elapsed >= start)
+    return "CANCELLED" if row.get("cancelled") else stage

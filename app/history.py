@@ -3,7 +3,7 @@ from sqlalchemy import select
 
 from .auth import identify
 from .db import engine, orders
-from .orders import status
+from .orders import stage_at
 
 router = APIRouter()
 
@@ -15,7 +15,8 @@ def history(authorization: str = Header("")):
         orders.c.data["placed"].as_float().desc()).limit(10)
     with engine.begin() as db:
         return [
-            {**status(db, owner, row.id), "lines": row.data["cart"]["lines"],
+            {"order_id": row.id, "status": stage_at(row.data),
+             "total": row.data["cart"]["total"], "lines": row.data["cart"]["lines"],
              "placed": row.data["placed"]}
             for row in db.execute(query).all()
         ]
