@@ -1,17 +1,19 @@
 import { useEffect, useState } from "react"
 import type { Match } from "./types"
 import type { Call } from "./useTools"
-export function Menu({ call, ai, add, chat }: { chat: (show: (rows: Match[]) => void) => React.ReactNode; call: Call; ai: boolean; add: (id: string) => void }) {
+export function Menu({ call, ai, add, chat }: { chat: (show: (rows: Match[], quantity?: number) => void) => React.ReactNode; call: Call; ai: boolean; add: (id: string, count?: number) => void }) {
   const [matches, setMatches] = useState<Match[]>()
+  const [count, setCount] = useState(1)
   async function search(message: string) {
     const result = await call<{ result: Match[] }>(ai && message ? "suggest" : "search_restaurants",
       ai && message ? { message } : { query: message })
+    setCount(1)
     setMatches(result?.result)
   }
   useEffect(() => { void search("") }, [call])
   return <section>
     <h1>What sounds good?</h1>
-    {chat(setMatches)}
+    {chat((rows, quantity = 1) => { setMatches(rows); setCount(quantity) })}
     <form className="search" onSubmit={e => {
       e.preventDefault()
       void search(String(new FormData(e.currentTarget).get("q")))
@@ -23,7 +25,7 @@ export function Menu({ call, ai, add, chat }: { chat: (show: (rows: Match[]) => 
     {matches?.map(({ dish: d, name, eta_minutes }) => <article key={d.id}>
       <div><small>{name} · {eta_minutes} min · ★ {d.rating}</small><h3>{d.name}</h3>
         <small>{d.veg_type} · {d.allergens.join(", ") || "No listed allergens"}</small></div>
-      <button onClick={() => add(d.id)}>+ ₹{d.price}</button>
+      <button onClick={() => add(d.id, count)}>+ {count > 1 && count + " servings "} ₹{d.price * count}</button>
     </article>)}
   </section>
 }
