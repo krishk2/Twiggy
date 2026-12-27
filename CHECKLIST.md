@@ -16,26 +16,37 @@
 - [x] [Architecture](ARCHITECTURE.md), Dockerfile, Render configuration and demo notes.
 - [x] Checked the six failures against the catalogue. No eligible exact matches were found.
 - [x] Docker build and offline smoke tests passed for the storefront, assets, health and MCP rejection.
-- [x] 11 backend tests and 3 Playwright tests passed. Guest and login screens use simulated endpoints.
+- [x] 28 backend tests and 4 Playwright tests passed on an isolated local catalogue.
+      Local login, recovery and guest tests use simulated endpoints.
+- [x] The local Genie replay passed 34/40 with zero constraint violations and
+      15 model fallbacks. The same six cases failed (5, 6, 15, 20, 29, 34).
 
-## Render verification (2026-12-27, `ac9d9da`)
+## Render verification (2026-12-27)
+
+Initial checks used `ac9d9da`. The search and recovery retest used the same
+static site with backend `6a35c0d` for the signed-in checks.
 
 - [x] [Static UI](https://twiggy-ui.onrender.com) and [API](https://twiggy-akaw.onrender.com/healthz)
       served HTTPS. Anonymous order history returned 401.
 - [x] M1 Signup sent a real email. Login failed before confirmation and succeeded
       after the link was clicked. Supabase reported the email as confirmed.
-- [ ] **Failed redirect**. Confirmation opened `localhost:3000`. Retest with a fresh
-      signup after updating [Supabase URL Configuration](docs/deploy.md#email-redirects).
-- [ ] M1 Verify the password reset email, redirect, new password and fresh login.
+- [ ] Retest signup confirmation after the [redirect update](docs/deploy.md#email-redirects).
+      The original link opened `localhost:3000`. The new request specified the Render UI
+      but Supabase returned HTTP 429 (email rate limit) before sending a link.
+- [x] M1 The reset email opened the deployed UI. The inbox owner set a private
+      password and signed in from a fresh browser. The profile and earlier order persisted.
 - [x] Chromium saved preferences, reloaded the profile and clarified a vague request.
 - [x] A signed-in user reviewed a simulated INR 341 cart. History stayed empty until
       approval. One order reached ACCEPTED, survived reload and showed DELIVERED on
       fresh login.
-- [x] Signing out returned to the login form, including after reload.
-- [ ] Fix empty menu and chat results for "spicy vegetarian under 300 with no peanuts".
-      Chat searched for the literal dish "vegetarian chili no peanuts". Asking for
-      "something spicy under 300 in 30 minutes, no peanuts, vegetarian" gave four
-      matches that met the diet, allergy, price, spice and ETA filters.
+- [x] After recovery, the signed-in browser reviewed and approved a simulated INR 272
+      order. The cart cleared, ACCEPTED appeared, and the order survived reload and
+      reached DELIVERED. Sign-out persisted after another reload.
+- [x] "spicy vegetarian under 300 with no peanuts" returned the same 12 dishes
+      in menu search and chat, up from zero. Each was vegetarian, peanut-free by
+      catalogue, spice level 4 or higher and below INR 300. A 30-minute cap left four.
+- [x] The public MCP search matched chat. Repeat approval returned 400, and
+      cancellation and tracking agreed. The INR 2,002 double-approval retest passed.
 - [x] An evaluator order rejected duplicate approval and streamed all five delivery
       stages through DELIVERED. The cart cleared and "my usual" recalled the dish.
 - [x] A separate INR 2,002 evaluator order required two approvals. Browser requests
