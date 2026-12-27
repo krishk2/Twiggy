@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 
 import httpx
-from mcp import ClientSession
+from .schemas import TwiggySession as ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
 from .runtime import transport
