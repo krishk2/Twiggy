@@ -3,6 +3,7 @@ services:
     name: twiggy
     runtime: docker
     plan: free
+    region: frankfurt
     healthCheckPath: /healthz
     envVars:
       - key: PORT

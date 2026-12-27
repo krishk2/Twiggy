@@ -2,6 +2,12 @@
 
 1. Build the Dockerfile or import `render.yaml` as a Render Blueprint.
    Use the seeded Supabase database. The image excludes secrets and the dataset.
+   New services use Frankfurt, matching the Accio-Job pooler region
+   (eu-central-1). Existing Render services cannot switch regions in place.
+   See [Render regions](https://render.com/docs/blueprint-spec#regions) and
+   [Supabase regions](https://supabase.com/docs/guides/platform/regions).
+   Confirm the actual database round trip from the deployed service before
+   attributing any latency reduction to placement.
 2. Configure the four credentials from [setup](supabase.md) in the host dashboard,
    including GROQ_API_KEY. Set PUBLIC_ORIGIN to the exact HTTPS origin without
    a trailing slash. Keep MCP_URL on the container loopback port 8000.
