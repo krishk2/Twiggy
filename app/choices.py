@@ -5,6 +5,8 @@ from .query import filters
 
 async def choose(text, limits, ai, usage, call):
     swap = re.match(r"(?:swap|replace) (.+?) (?:with|for) (.+)", text)
+    if swap and "less spicy" in swap[2]:
+        return await milder(swap[1].removeprefix("the "), call)
     args = await filters(swap[2] if swap else text, limits, ai, usage)
     qty = re.search(r"\b(?:for|order|add) (\d+|two)\b", text)
     count = 2 if qty and qty[1] == "two" else int(qty[1]) if qty else 1
@@ -17,10 +19,26 @@ async def choose(text, limits, ai, usage, call):
         return {"matches": [], "reply": "No eligible matches. Which alternative should I try?"}
     if swap:
         cart = await call("view_cart")
-        lines = [l for l in cart["lines"] if swap[1] in l["dish"]["name"].lower()]
+        lines = [l for l in cart["lines"] if swap[1].removeprefix("the ") in l["dish"]["name"].lower()]
         if len(lines) != 1:
             return {"reply": "Which single cart item should I replace?"}
         cart = await call("add_to_cart", dish_id=hits[0]["dish"]["id"],
                           replace_id=lines[0]["dish"]["id"], quantity=lines[0]["quantity"])
         return {"cart": cart, "reply": "Swapped for " + hits[0]["dish"]["name"] + "."}
     return {"matches": hits, "quantity": count, "reply": f"Choose a dish for {count} below."}
+
+
+async def milder(name, call):
+    cart = await call("view_cart")
+    matches = [l for l in cart["lines"] if name in l["dish"]["name"].lower()]
+    if len(matches) != 1:
+        return {"reply": "Which dish should I replace?"}
+    old, qty = matches[0]["dish"], matches[0]["quantity"]
+    menu = await call("get_menu", restaurant_id=old["restaurant_id"])
+    options = [d for d in menu["result"] if d["spice_level"] < old["spice_level"]
+               and d["price"] <= old["price"]]
+    if not options:
+        return {"reply": "No milder match at that price. Try another restaurant?"}
+    new = max(options, key=lambda d: d["rating"])
+    cart = await call("add_to_cart", dish_id=new["id"], replace_id=old["id"], quantity=qty)
+    return {"cart": cart, "reply": f"Swapped for {new['name']}, spice level {new['spice_level']}."}
