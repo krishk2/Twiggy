@@ -1,6 +1,9 @@
 from typing_extensions import TypedDict
 
-from .catalogue import menu
+from sqlalchemy import select
+
+from .db import dishes
+from .preferences import constrained
 from .results import Dish
 from .search import search
 from .state import account
@@ -19,9 +22,17 @@ def search_restaurants(query: str = "", cuisine: str = "", max_price: int = 1000
                        max_eta: int = 240, min_spice: int = 0, min_rating: float = 0) -> list[Match]:
     """Find open restaurants and matching dishes in your city. Prices in rupees."""
     hits = []
-    with account(owner.get()) as (db, profile, _):
-        for r, travel in search(db, profile, cuisine, min_rating):
-            for d in menu(db, profile, r["id"]):
+    with account(owner.get()) as (db, profile, state):
+        limits = state.get("limits", {})
+        profile = constrained(profile, limits)
+        max_eta = min(max_eta, limits.get("max_eta", max_eta))
+        max_price = min(max_price, profile.budget)
+        places = {r["id"]: (r, travel) for r, travel in search(db, profile, cuisine, min_rating)}
+        rows = select(dishes.c.data).where(
+            dishes.c.data["restaurant_id"].as_string().in_(list(places)))
+        for d in db.scalars(rows):
+            if profile.allows(d):
+                r, travel = places[d["restaurant_id"]]
                 eta = d["prep_minutes"] + travel
                 if (query.casefold() in (r["name"] + " " + d["name"]).casefold()
                         and d["price"] <= max_price and d["spice_level"] >= min_spice and eta <= max_eta):
