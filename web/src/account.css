@@ -1,0 +1,23 @@
+header { padding-bottom: 16px; border-bottom: 1px solid #dddace }
+header button, nav button { font: 600 15px "Segoe UI", sans-serif; letter-spacing: 0 }
+nav { display: flex; gap: 6px; margin: 24px 0 }
+nav button { border-radius: 28px; padding: 12px 22px }
+nav button[aria-pressed=false] { color: #205844; background: #e5ebe2 }
+nav button:hover { box-shadow: inset 0 0 0 2px #205844 }
+details { background: #fff; border-radius: 16px; padding: 20px; margin-top: 20px }
+summary { cursor: pointer; font-weight: 650 }
+details input { width: 100% }
+form:not(.search) h1 { font-size: 30px; margin: 0 0 12px }
+form:not(.search) label { display: flex; align-items: center; gap: 10px }
+form:not(.search) input, select { min-width: 0; max-width: 100% }
+form fieldset { border: 1px solid #dddace; border-radius: 12px; display: grid; grid-template-columns: 1fr 1fr }
+section > aside { position: static; margin: 12px 0; overflow-wrap: anywhere }
+[role=alert] { background: #dfeddf; padding: 16px; border-radius: 12px; overflow-wrap: anywhere }
+aside article { flex-wrap: wrap }
+.stepper { display: flex; gap: 10px; align-items: center }
+.stepper button { padding: 6px 12px }
+@media(max-width: 420px) {
+  nav button { padding: 10px 15px }
+  article { gap: 6px }
+  main { padding: 12px }
+}
