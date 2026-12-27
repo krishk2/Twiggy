@@ -26,7 +26,10 @@ async def choose(text, limits, ai, usage, call):
     if not hits:
         if swap:
             return {"reply": "No eligible replacement. Your cart is unchanged."}
-        return unavailable(args, count)
+        response = unavailable(args, count)
+        if not re.search(r"\b(only|exactly)\b|no substitutes", text):
+            await suggest_alternatives(args, count, call, response)
+        return response
     if swap:
         cart = await call("view_cart")
         lines = [l for l in cart["lines"] if swap[1].removeprefix("the ") in l["dish"]["name"].lower()]
@@ -48,6 +51,26 @@ def unavailable(args, count):
         reason += f" at INR {cap} or less each"
     question = "Change the dish or serving count?" if count > 1 else "What else should I look for?"
     return {"matches": [], "reply": f"{reason}. {question}"}
+
+
+async def suggest_alternatives(args, count, call, response):
+    query = args.get("query", "")
+    if query in {"chicken biryani", "paneer biryani"}:
+        ingredient = query.split()[0]
+        other = {**args, "query": ingredient}
+        description = f"other {ingredient} dishes"
+    elif args.get("cuisine") == "Desserts":
+        other = {**args, "cuisine": "Street Food"}
+        description = "street-food snacks"
+    else:
+        return
+    hits = (await call("search_restaurants", **other))["result"]
+    if other.get("query"):
+        hits = [h for h in hits if other["query"] in h["dish"]["name"].lower()]
+    if hits:
+        response.update(alternatives=hits[:3], quantity=count,
+                        reply=f"No eligible {query or 'dessert'} found. "
+                        f"Would you like one of these {description} instead?")
 
 
 async def milder(name, call):
