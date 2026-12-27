@@ -33,6 +33,18 @@ Check Groq quota before measuring latency. See [performance](performance.md).
 Before sharing publicly, review evaluator rate limits and data retention.
 For a failed update, use Render Events to roll back to a known good deploy.
 
+## Email redirects
+
+In Supabase Authentication, open [URL Configuration](https://supabase.com/dashboard/project/_/auth/url-configuration).
+Add `https://twiggy-ui.onrender.com` to Redirect URLs. Keep any required local
+origins as separate entries. If Twiggy is the project's primary app, set Site URL
+to the same HTTPS origin. Check any custom confirmation and recovery templates
+for hard-coded localhost links. See [Supabase redirect rules](https://supabase.com/docs/guides/auth/redirect-urls).
+
+Use a new signup link to verify the browser returns to the deployed frontend.
+Check that password recovery opens the reset form on the same origin. Keep
+confirmation links and session fragments out of logs and screenshots.
+
 ## Walkthrough
 
 Ask for chicken biryani for two with a 500 rupee budget in Mumbai.
