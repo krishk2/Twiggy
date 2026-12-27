@@ -15,7 +15,7 @@ from app.config import settings
 
 @pytest.fixture(scope="session", autouse=True)
 def accounts():
-    if str(engine.url) != os.environ["DATABASE_URL"]:
+    if engine.dialect.name != "sqlite" or engine.url.database != scratch.name + "/accounts.db":
         raise RuntimeError("Tests require a disposable account database")
     seed()
     yield
