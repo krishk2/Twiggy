@@ -1,6 +1,10 @@
 from contextlib import asynccontextmanager
 
+from pathlib import Path
+
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from . import access, accounts, chat, events, guest, basket, checkout, discovery, eval, history, tracking  # noqa: F401
 from .gateway import AuthenticatedMCP
@@ -30,6 +34,15 @@ app.include_router(history.router)
 @app.get("/healthz")
 def health():
     return {"status": "ok"}
+
+
+dist = Path("web/dist")
+if (dist / "assets").is_dir() and (dist / "index.html").is_file():
+    app.mount("/assets", StaticFiles(directory=dist / "assets"))
+
+    @app.get("/")
+    def storefront():
+        return FileResponse(dist / "index.html")
 
 
 app.mount("/", AuthenticatedMCP(transport))
