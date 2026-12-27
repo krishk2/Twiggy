@@ -1,6 +1,7 @@
 import time
+from uuid import UUID
 
-import jwt
+import httpx
 from fastapi import HTTPException
 from sqlalchemy import select
 
@@ -8,23 +9,26 @@ from .config import settings
 from .db import engine, tokens
 from .eval import digest
 
-issuer = settings.supabase_url.rstrip("/") + "/auth/v1"
-keys = jwt.PyJWKClient(issuer + "/.well-known/jwks.json") if settings.supabase_url else None
 
 def identify(header: str) -> str:
     scheme, _, token = header.partition(" ")
-    if scheme.lower() == "bearer" and token.startswith("tw_"):
+    if scheme.lower() != "bearer" or not token:
+        raise HTTPException(401, "Bearer token required")
+    if token.startswith("tw_"):
         with engine.connect() as db:
             owner = db.scalar(select(tokens.c.owner).where(
                 tokens.c.digest == digest(token), tokens.c.expires > time.time()))
             if owner:
                 return owner
-    elif scheme.lower() == "bearer" and token and keys:
+    elif settings.supabase_url:
+        headers = {"Authorization": header, "apikey": settings.supabase_publishable_key}
         try:
-            key = keys.get_signing_key_from_jwt(token).key
-            claims = jwt.decode(token, key, algorithms=["ES256", "RS256"], issuer=issuer,
-                                audience="authenticated", options={"require": ["exp", "sub"]})
-            return "web:" + claims["sub"]
-        except jwt.PyJWTError:
-            pass
+            response = httpx.get(settings.supabase_url.rstrip("/") + "/auth/v1/user",
+                                 headers=headers, timeout=8)
+            if response.is_success:
+                return f"web:{UUID(response.json()['id'])}"
+            if response.status_code >= 500:
+                raise HTTPException(503, "Sign-in service unavailable")
+        except (httpx.HTTPError, ValueError, KeyError) as exc:
+            raise HTTPException(503, "Sign-in service unavailable") from exc
     raise HTTPException(401, "Invalid or expired bearer token")
