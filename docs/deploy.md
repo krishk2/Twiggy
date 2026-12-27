@@ -1,22 +1,32 @@
-# Deploy a seeded project
+# Render staging candidate
 
-1. Build the Dockerfile or import `render.yaml` as a Render Blueprint.
-   Use the seeded Supabase database. The image excludes secrets and the dataset.
-   New services use Frankfurt, matching the Accio-Job pooler region
-   (eu-central-1). Existing Render services cannot switch regions in place.
-   See [Render regions](https://render.com/docs/blueprint-spec#regions) and
-   [Supabase regions](https://supabase.com/docs/guides/platform/regions).
-   Confirm the actual database round trip from the deployed service before
-   attributing any latency reduction to placement.
-2. Configure the four credentials from [setup](supabase.md) in the host dashboard,
-   including GROQ_API_KEY. Set PUBLIC_ORIGIN to the exact HTTPS origin without
-   a trailing slash. Keep MCP_URL on the container loopback port 8000.
-3. Add the HTTPS origin to Supabase redirect URLs. Check `/healthz` and open
-   the root page. Complete signup and recovery using a controlled inbox.
-4. Follow [the Inspector procedure](testing.md) using the HTTPS origin.
-   Test a second token for isolation. Verify the browser shows delivery updates.
-5. Before wider access, add ingress throttling for account issuance and chat,
-   configure monitoring and set retention for expired evaluator accounts.
+Use [New Blueprint](https://dashboard.render.com/blueprints) and grant access to
+`krishk2/Twiggy`. Select `deploy/render-staging` and the root `render.yaml`.
+Review the Frankfurt free Docker web service. Stop before applying if you
+only want to stage. Applying creates the public service and starts a deploy.
+Automatic deploys from later Git commits are disabled.
+
+## Set only four values in Render
+
+| Variable | Value |
+| --- | --- |
+| DATABASE_URL | Accio-Job session pooler URI on port 5432, encoded password and `sslmode=require` |
+| SUPABASE_URL | Accio-Job project URL |
+| SUPABASE_PUBLISHABLE_KEY | Browser-safe publishable key |
+| GROQ_API_KEY | Server-side Groq API key |
+
+Never upload the full `.env`. Render supplies the public HTTPS origin.
+Keep port 8000 and loopback MCP. Startup only checks existing data and assets.
+Do not run the seed command or migrations on deploy.
+
+## After an authorized launch
+
+Check `/healthz` and `/`. Allow the exact Render HTTPS origin in Supabase
+Auth redirects before testing signup and recovery. Check `/mcp` without
+credentials for HTTP 401, then follow [the Inspector checks](testing.md).
+Check Groq quota before measuring latency. See [performance](performance.md).
+Before sharing publicly, review evaluator rate limits and data retention.
+For a failed update, use Render Events to roll back to a known good deploy.
 
 ## Walkthrough
 
